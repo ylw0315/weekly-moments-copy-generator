@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>朋友圈一周推广文案生成器</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f2;
+      --paper: #fffdf8;
+      --panel: #ffffff;
+      --ink: #18211c;
+      --muted: #667267;
+      --line: #d3dbd0;
+      --accent: #0b7664;
+      --accent-dark: #075445;
+      --accent-soft: #dceee8;
+      --gold: #c88d2f;
+      --danger: #944225;
+      --shadow: 0 22px 60px rgba(24, 33, 28, 0.12);
+      --radius: 8px;
+      --max: 1220px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--bg);
+    }
+
+    body {
+      min-height: 100dvh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(135deg, rgba(11, 118, 100, 0.12), transparent 32%),
+        linear-gradient(315deg, rgba(200, 141, 47, 0.16), transparent 36%),
+        var(--bg);
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", Arial, sans-serif;
+      line-height: 1.55;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+    }
+
+    .shell {
+      width: min(var(--max), calc(100% - 32px));
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: 24px 0;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 18px;
+    }
+
+    .header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: end;
+      padding: 0 0 18px;
+      border-bottom: 1px solid rgba(24, 33, 28, 0.13);
+    }
+
+    .title-wrap {
+      min-width: 0;
+    }
+
+    .label {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      padding: 0 10px;
+      border: 1px solid rgba(11, 118, 100, 0.24);
+      border-radius: 999px;
+      color: var(--accent-dark);
+      background: rgba(220, 238, 232, 0.78);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 14px 0 0;
+      max-width: 900px;
+      font-size: clamp(34px, 5vw, 64px);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .description {
+      max-width: 850px;
+      margin: 16px 0 0;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .status {
+      display: grid;
+      gap: 8px;
+      min-width: 210px;
+      padding: 14px;
+      border: 1px solid rgba(24, 33, 28, 0.12);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.74);
+      box-shadow: 0 14px 36px rgba(24, 33, 28, 0.08);
+    }
+
+    .status strong {
+      color: var(--accent-dark);
+      font-size: 15px;
+    }
+
+    .status span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .workspace {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(300px, 0.72fr) minmax(0, 1.28fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel,
+    .output-panel {
+      border: 1px solid rgba(24, 33, 28, 0.13);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.86);
+      box-shadow: var(--shadow);
+    }
+
+    .panel {
+      position: sticky;
+      top: 20px;
+      padding: 20px;
+    }
+
+    .field-stack {
+      display: grid;
+      gap: 16px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field label {
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .hint {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .example {
+      color: var(--accent-dark);
+    }
+
+    input,
+    select {
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      outline: none;
+      color: var(--ink);
+      background: var(--panel);
+      padding: 0 13px;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(11, 118, 100, 0.14);
+    }
+
+    .actions {
+      display: grid;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .primary {
+      min-height: 50px;
+      border-radius: var(--radius);
+      color: #ffffff;
+      background: var(--accent);
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    .primary:hover {
+      background: var(--accent-dark);
+      box-shadow: 0 14px 34px rgba(11, 118, 100, 0.24);
+    }
+
+    .primary:active {
+      transform: translateY(1px) scale(0.99);
+    }
+
+    .secondary-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .secondary {
+      min-height: 44px;
+      border: 1px solid rgba(11, 118, 100, 0.22);
+      border-radius: var(--radius);
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .secondary:hover {
+      background: #cce7de;
+    }
+
+    .error {
+      min-height: 22px;
+      margin-top: 10px;
+      color: var(--danger);
+      font-size: 14px;
+    }
+
+    .output-panel {
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .output-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 18px;
+      border-bottom: 1px solid rgba(24, 33, 28, 0.1);
+      background:
+        linear-gradient(90deg, rgba(220, 238, 232, 0.76), rgba(255, 255, 255, 0.68)),
+        var(--panel);
+    }
+
+    .output-head h2 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.25;
+    }
+
+    .output-meta {
+      color: var(--muted);
+      font-size: 14px;
+      text-align: right;
+    }
+
+    .copy-area {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      padding: 16px;
+      background: var(--paper);
+    }
+
+    .day-card {
+      border: 1px solid rgba(24, 33, 28, 0.11);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.92);
+      overflow: hidden;
+    }
+
+    .day-card header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 46px;
+      padding: 0 14px;
+      border-bottom: 1px solid rgba(24, 33, 28, 0.09);
+      background: rgba(220, 238, 232, 0.42);
+    }
+
+    .day-title {
+      color: var(--accent-dark);
+      font-weight: 900;
+    }
+
+    .char-count {
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .day-body {
+      margin: 0;
+      padding: 14px;
+      color: #243129;
+      font-size: 16px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .day-footer {
+      display: flex;
+      justify-content: flex-end;
+      border-top: 1px solid rgba(24, 33, 28, 0.08);
+    }
+
+    .copy-one {
+      min-width: 118px;
+      min-height: 40px;
+      color: var(--accent-dark);
+      background: rgba(220, 238, 232, 0.58);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .copy-one:hover {
+      background: rgba(204, 231, 222, 0.95);
+    }
+
+    .full-output {
+      width: 100%;
+      min-height: 260px;
+      resize: vertical;
+      border: 1px solid rgba(24, 33, 28, 0.12);
+      border-radius: var(--radius);
+      color: var(--ink);
+      background: #ffffff;
+      padding: 14px;
+      line-height: 1.65;
+      outline: none;
+    }
+
+    .full-output:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(11, 118, 100, 0.14);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      z-index: 30;
+      transform: translate(-50%, 80px);
+      opacity: 0;
+      min-width: min(380px, calc(100% - 32px));
+      border: 1px solid rgba(11, 118, 100, 0.26);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.97);
+      color: var(--accent-dark);
+      box-shadow: var(--shadow);
+      padding: 12px 16px;
+      text-align: center;
+      transition: transform 220ms ease, opacity 220ms ease;
+    }
+
+    .toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    @media (max-width: 980px) {
+      .header,
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        position: static;
+      }
+
+      .status {
+        min-width: 0;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .shell {
+        width: min(100% - 24px, var(--max));
+        padding: 14px 0;
+      }
+
+      .description {
+        font-size: 15px;
+      }
+
+      .secondary-row {
+        grid-template-columns: 1fr;
+      }
+
+      .output-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .output-meta {
+        text-align: left;
+      }
+
+      .day-card header {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 10px 14px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.001ms !important;
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="header">
+      <div class="title-wrap">
+        <span class="label">Codex 任务模板</span>
+        <h1>朋友圈一周推广文案生成器</h1>
+        <p class="description">
+          输入你的行业和目标客户，自动生成7条不同角度的朋友圈推广文案，覆盖周一至周日，风格可选。让你的朋友圈每天都有新内容，不用再绞尽脑汁想文案。
+        </p>
+      </div>
+      <aside class="status" aria-label="模板状态">
+        <strong>模板已保存</strong>
+        <span>只开放 3 个变量，处理逻辑已锁定</span>
+      </aside>
+    </header>
+
+    <section class="workspace" aria-label="朋友圈一周推广文案生成器">
+      <aside class="panel">
+        <form class="field-stack" id="taskForm">
+          <div class="field">
+            <label for="productName">product_name（行业/产品名称）</label>
+            <input id="productName" name="product_name" type="text" value="[你的产品]" autocomplete="off" />
+            <p class="hint">你做什么行业或卖什么产品？例如：房产中介、亲子绘本馆、手工甜品、保险顾问</p>
+            <p class="hint example">示例：精酿酒吧</p>
+          </div>
+
+          <div class="field">
+            <label for="targetCustomer">target_customer（目标客户群体）</label>
+            <input id="targetCustomer" name="target_customer" type="text" value="[目标客户]" autocomplete="off" />
+            <p class="hint">你的客户主要是谁？例如：想换房的家庭、3-8岁孩子的妈妈、喜欢甜品的年轻人</p>
+            <p class="hint example">示例：梅州本地的年轻人，喜欢聚会和新鲜体验</p>
+          </div>
+
+          <div class="field">
+            <label for="style">style（文案风格偏好）</label>
+            <select id="style" name="style">
+              <option value="[幽默/专业/温情]">[幽默/专业/温情]</option>
+              <option value="幽默">幽默</option>
+              <option value="专业">专业</option>
+              <option value="温情">温情</option>
+            </select>
+            <p class="hint">你希望文案是什么风格？请选择：幽默、专业、温情</p>
+            <p class="hint example">示例：幽默</p>
+          </div>
+        </form>
+
+        <div class="actions">
+          <button class="primary" type="button" id="runButton">生成我的一周文案</button>
+          <div class="secondary-row">
+            <button class="secondary" type="button" id="demoButton">填入示例</button>
+            <button class="secondary" type="button" id="copyAllButton">复制全部</button>
+          </div>
+        </div>
+        <div class="error" id="errorMessage" role="alert" aria-live="polite"></div>
+      </aside>
+
+      <section class="output-panel" aria-label="任务输出">
+        <div class="output-head">
+          <h2>生成结果</h2>
+          <div class="output-meta" id="outputMeta">等待输入后生成</div>
+        </div>
+        <div class="copy-area">
+          <textarea class="full-output" id="fullOutput" readonly aria-label="完整可复制文案"></textarea>
+          <div id="dayList"></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const productInput = document.getElementById("productName");
+    const targetInput = document.getElementById("targetCustomer");
+    const styleInput = document.getElementById("style");
+    const runButton = document.getElementById("runButton");
+    const demoButton = document.getElementById("demoButton");
+    const copyAllButton = document.getElementById("copyAllButton");
+    const errorMessage = document.getElementById("errorMessage");
+    const outputMeta = document.getElementById("outputMeta");
+    const fullOutput = document.getElementById("fullOutput");
+    const dayList = document.getElementById("dayList");
+    const toast = document.getElementById("toast");
+
+    let toastTimer = null;
+    let latestDays = [];
+
+    const days = [
+      {
+        key: "monday",
+        title: "周一·产品介绍",
+        build: {
+          "幽默": ({ product, customer }) => `周一刚开工，脑子还在加载，但我得认真介绍一下：我做的是${product}。它不是万能钥匙，却很适合${customer}在需要新选择时先试一试。别急着下结论，先知道有这么个选择，哪天用得上就不慌了。【周一·产品介绍】`,
+          "专业": ({ product, customer }) => `${product}主要服务${customer}，重点解决的是从了解、比较到行动之间的信息差。我的做法是先把需求讲清楚，再匹配合适方案，不用一上来就做决定。真正靠谱的选择，通常从清楚开始。【周一·产品介绍】`,
+          "温情": ({ product, customer }) => `新的一周，想认真介绍一下我正在做的${product}。它面向${customer}，不是为了催促谁立刻选择，而是希望在人需要帮助、想多一个方向时，身边刚好有一个可以放心咨询的人。【周一·产品介绍】`
+        }
+      },
+      {
+        key: "tuesday",
+        title: "周二·客户好评",
+        build: {
+          "幽默": ({ product, customer }) => `有位客户说，了解${product}之前以为会很复杂，聊完以后发现“原来也没那么吓人”。这句话我很喜欢，因为${customer}最需要的往往不是被推着走，而是有人把话说明白。夸我的话不多说，怕我飘。【周二·客户好评】`,
+          "专业": ({ product, customer }) => `最近收到一个反馈：客户在了解${product}后，对流程、成本和适用情况有了更清楚的判断。对${customer}来说，好的服务不是制造焦虑，而是减少不确定性。能帮人做出更稳的决定，就是价值。【周二·客户好评】`,
+          "温情": ({ product, customer }) => `今天收到一句反馈，很简单：“幸好有人愿意慢慢讲。”做${product}久了，我越来越明白，${customer}有时缺的不是答案，而是一个愿意站在他们角度，把事情说清楚的人。【周二·客户好评】`
+        }
+      },
+      {
+        key: "wednesday",
+        title: "周三·使用场景",
+        build: {
+          "幽默": ({ product, customer }) => `想象一下：${customer}原本只是随口问问${product}，结果聊着聊着发现，很多纠结其实都有办法拆开。那一刻的感觉就像手机电量从 3% 充到 60%，人不一定立刻满血，但至少不慌了。【周三·使用场景】`,
+          "专业": ({ product, customer }) => `一个典型场景是：${customer}已经有需求，但不知道怎么比较、怎么判断、怎么开始。${product}的意义，就是把模糊问题拆成可理解的步骤，让选择有依据，行动有顺序，结果更可控。【周三·使用场景】`,
+          "温情": ({ product, customer }) => `很多时候，${customer}不是不想尝试${product}，只是担心选错、走弯路、没人解释。理想的场景，是先坐下来聊清楚，再慢慢找到适合自己的方式。放心感，往往比速度更重要。【周三·使用场景】`
+        }
+      },
+      {
+        key: "thursday",
+        title: "周四·优惠活动",
+        build: {
+          "幽默": ({ product, customer }) => `周四给自己一点小福利，也给${customer}一点小惊喜。最近想了解${product}的朋友，可以先来做一次轻量咨询或体验。不是那种“错过再等一年”的夸张戏码，只是刚好这周我留了几个时间。【周四·优惠活动】`,
+          "专业": ({ product, customer }) => `本周为${customer}预留了少量${product}咨询/体验名额，适合正在比较方案、想先了解适配度的人。沟通重点会放在需求判断、风险提醒和下一步建议上，先看是否适合，再谈是否继续。【周四·优惠活动】`,
+          "温情": ({ product, customer }) => `这周想给${customer}留一点温柔的开始。对${product}感兴趣但还没想清楚的朋友，可以先来聊一次，不需要立刻决定。把疑问说出来，有时心里就会轻很多。【周四·优惠活动】`
+        }
+      },
+      {
+        key: "friday",
+        title: "周五·行业干货",
+        build: {
+          "幽默": ({ product, customer }) => `周五分享一个小知识：选择${product}时，别只看“听起来厉不厉害”，更要看适不适合自己。很多坑不是因为东西不好，而是因为需求没对上。${customer}先问清楚这一步，就能少交不少“学费”。【周五·行业干货】`,
+          "专业": ({ product, customer }) => `关于${product}，给${customer}一个判断方法：先看自身需求，再看服务边界，最后看后续支持。只比较价格或宣传词，很容易忽略真正影响体验的细节。专业选择，通常来自清晰问题。【周五·行业干货】`,
+          "温情": ({ product, customer }) => `今天分享一个小提醒：面对${product}，${customer}不用急着做最完美的选择。先弄清楚自己真正需要什么，再慢慢比较。人一旦不被焦虑推着走，做决定就会踏实很多。【周五·行业干货】`
+        }
+      },
+      {
+        key: "saturday",
+        title: "周六·个人故事",
+        build: {
+          "幽默": ({ product, customer }) => `做${product}这件事，我也不是一开始就很会。刚开始最怕客户一问三连，我表面镇定，内心开会。后来慢慢发现，${customer}真正需要的不是完美话术，而是真诚、清楚和靠谱的跟进。【周六·个人故事】`,
+          "专业": ({ product, customer }) => `从事${product}以来，我最大的变化是更重视长期信任。面对${customer}，短期成交并不是唯一目标。把边界讲清楚，把风险说在前面，把能做的事做到位，反而更容易建立稳定关系。【周六·个人故事】`,
+          "温情": ({ product, customer }) => `做${product}的过程中，我遇到过很多认真生活的人。${customer}的每一次询问背后，其实都有自己的期待和顾虑。也正因为这样，我更愿意慢下来，把每一次沟通都当成一份信任。【周六·个人故事】`
+        }
+      },
+      {
+        key: "sunday",
+        title: "周日·互动提问",
+        build: {
+          "幽默": ({ product, customer }) => `周日轻松问一句：如果你是${customer}，在了解${product}时最怕什么？怕看不懂、怕踩坑、怕花冤枉钱，还是怕被销售追着跑？评论区说说，我下周挑几个问题认真回答。【周日·互动提问】`,
+          "专业": ({ product, customer }) => `想做个小调查：${customer}在选择${product}时，最看重的是效果、价格、服务过程，还是后续保障？欢迎留言，我会根据大家的问题整理一份更清楚的说明，方便做判断。【周日·互动提问】`,
+          "温情": ({ product, customer }) => `周日想听听你的真实想法：作为${customer}，如果要了解${product}，你最希望有人先帮你讲清楚哪件事？可以留言，也可以私信。你的问题，也许正是很多人的心声。【周日·互动提问】`
+        }
+      }
+    ];
+
+    function normalize(value) {
+      return value.trim().replace(/\s+/g, " ");
+    }
+
+    function effectiveStyle(value) {
+      if (value === "幽默" || value === "专业" || value === "温情") {
+        return value;
+      }
+      return "温情";
+    }
+
+    function escapeHtml(value) {
+      return value
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function buildDays() {
+      const product = normalize(productInput.value) || "[你的产品]";
+      const customer = normalize(targetInput.value) || "[目标客户]";
+      const style = effectiveStyle(styleInput.value);
+
+      return days.map((day) => {
+        const text = day.build[style]({ product, customer });
+        return {
+          title: day.title,
+          text,
+          length: text.length
+        };
+      });
+    }
+
+    function buildFullOutput(items) {
+      const chunks = ["📅 你的一周朋友圈文案已生成，请查收："];
+
+      items.forEach((item) => {
+        chunks.push("");
+        chunks.push("━━━━━━━━━━━━━━━━━");
+        chunks.push(`【${item.title}】`);
+        chunks.push(item.text);
+      });
+
+      chunks.push("");
+      chunks.push("━━━━━━━━━━━━━━━━━");
+      chunks.push("💡 提示：复制文案时，记得配上相关图片或产品图，效果更好。");
+      chunks.push("每周日晚上改一下[行业/产品名称]，点运行，下周的朋友圈又有了。");
+
+      return chunks.join("\n");
+    }
+
+    function render() {
+      errorMessage.textContent = "";
+      latestDays = buildDays();
+      fullOutput.value = buildFullOutput(latestDays);
+      outputMeta.textContent = `${normalize(productInput.value) || "[你的产品]"} / ${normalize(targetInput.value) || "[目标客户]"} / ${styleInput.value}`;
+
+      dayList.innerHTML = latestDays
+        .map((item, index) => `
+          <article class="day-card">
+            <header>
+              <span class="day-title">【${escapeHtml(item.title)}】</span>
+              <span class="char-count">${item.length} 字</span>
+            </header>
+            <p class="day-body">${escapeHtml(item.text)}</p>
+            <div class="day-footer">
+              <button class="copy-one" type="button" data-copy-index="${index}">复制这条</button>
+            </div>
+          </article>
+        `)
+        .join("");
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => {
+        toast.classList.remove("show");
+      }, 1800);
+    }
+
+    async function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.setAttribute("readonly", "readonly");
+      textarea.style.position = "fixed";
+      textarea.style.left = "-9999px";
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      textarea.remove();
+    }
+
+    runButton.addEventListener("click", render);
+
+    demoButton.addEventListener("click", () => {
+      productInput.value = "精酿酒吧";
+      targetInput.value = "梅州本地的年轻人，喜欢聚会和新鲜体验";
+      styleInput.value = "幽默";
+      render();
+      showToast("已填入示例");
+    });
+
+    copyAllButton.addEventListener("click", async () => {
+      if (!fullOutput.value.trim()) {
+        render();
+      }
+      await copyText(fullOutput.value);
+      showToast("完整文案已复制");
+    });
+
+    dayList.addEventListener("click", async (event) => {
+      const button = event.target.closest("[data-copy-index]");
+      if (!button) {
+        return;
+      }
+      const item = latestDays[Number(button.dataset.copyIndex)];
+      if (!item) {
+        return;
+      }
+      await copyText(`【${item.title}】\n${item.text}`);
+      showToast("这一条已复制");
+    });
+
+    render();
+  </script>
+</body>
+</html>
